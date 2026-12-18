@@ -204,3 +204,24 @@ Branch diff size against `origin/main`:
   behavior. They do not prove real model downloads from production data or
   physical camera latency.
 - Merge is not performed here. This pack only reports readiness signals.
+
+## Guest-First Follow-up
+
+The `feat/guest-first-optional-login` follow-up keeps login optional, makes
+bundled lesson assets the quiz source for guests, and maps unauthenticated cloud
+AI requests to a friendly sign-in hint. Settings model-download progress now
+has a 44px cancel target, prevents narrow-screen overflow, and sanitizes setup
+errors.
+
+Focused VPS checks for this follow-up: router/access, auth back navigation,
+translation cloud fallback, local quiz, cloud datasource, and Settings model
+widgets pass. The follow-up also holds Admin deep links until auth and role
+resolution finish, and keeps password-recovery success visible until the user
+continues to sign-in.
+
+Final VPS verification on Flutter `3.41.9`: `flutter analyze` reports no
+issues, all `211` Flutter tests pass, and `flutter build web --release`
+completes successfully in `118.22s`. The four changed router/recovery Dart
+files pass `dart format --output=none --set-exit-if-changed`. PR #50 was
+merged into `ACSADians/kudlit-app:main` at `50e37d3`. The remaining Settings
+model-download polish is isolated on `feat/mobile-e2e-design-polish`.
