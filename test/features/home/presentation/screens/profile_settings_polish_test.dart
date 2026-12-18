@@ -4,11 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:kudlit_ph/features/auth/domain/entities/auth_user.dart';
+import 'package:kudlit_ph/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:kudlit_ph/features/home/domain/entities/profile_preferences.dart';
 import 'package:kudlit_ph/features/home/domain/entities/profile_summary.dart';
+import 'package:kudlit_ph/features/home/presentation/providers/app_preferences_provider.dart';
 import 'package:kudlit_ph/features/home/presentation/providers/profile_management_provider.dart';
 import 'package:kudlit_ph/features/home/presentation/screens/profile_tab.dart';
+import 'package:kudlit_ph/features/home/presentation/screens/settings_screen.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/settings/accessibility_dialog.dart';
+import 'package:kudlit_ph/features/home/presentation/widgets/settings/create_account_button.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/settings/profile_management_action_button.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/settings/profile_management_section.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/settings/segmented_picker.dart';
@@ -41,6 +45,16 @@ class _FakeProfileSummaryNotifier extends ProfileSummaryNotifier {
   }
 }
 
+class _FakeAppPreferencesNotifier extends AppPreferencesNotifier {
+  @override
+  Future<AppPreferences> build() async => const AppPreferences();
+}
+
+class _GuestAuthNotifier extends AuthNotifier {
+  @override
+  Future<AuthUser?> build() async => null;
+}
+
 void main() {
   testWidgets('guest profile fits short landscape with comfortable CTA', (
     tester,
@@ -57,6 +71,44 @@ void main() {
     final Rect action = tester.getRect(find.byType(InkWell).first);
 
     expect(action.height, greaterThanOrEqualTo(44));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings screen keeps guest actions within narrow viewport', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 593));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authNotifierProvider.overrideWith(_GuestAuthNotifier.new),
+          appPreferencesNotifierProvider.overrideWith(
+            _FakeAppPreferencesNotifier.new,
+          ),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final Rect createAccountAction = tester.getRect(
+      find.byType(CreateAccountButton),
+    );
+    final Rect guestModeLabel = tester.getRect(
+      find.text('Guest Mode (Local-Only)'),
+    );
+    final Rect themePicker = tester.getRect(
+      find.byType(SegmentedPicker<ThemeMode>),
+    );
+
+    expect(createAccountAction.top, greaterThan(guestModeLabel.bottom));
+    expect(createAccountAction.left, greaterThanOrEqualTo(0));
+    expect(createAccountAction.right, lessThanOrEqualTo(320));
+    expect(themePicker.left, greaterThanOrEqualTo(0));
+    expect(themePicker.right, lessThanOrEqualTo(320));
     expect(tester.takeException(), isNull);
   });
 
@@ -296,7 +348,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('settings list fits narrow guest account surface', (
+  testWidgets('settings list keeps guest actions within narrow viewport', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 593));
@@ -304,6 +356,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          appPreferencesNotifierProvider.overrideWith(
+            _FakeAppPreferencesNotifier.new,
+          ),
+        ],
         child: MaterialApp(
           home: Scaffold(
             body: SettingsList(
@@ -317,8 +374,20 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Guest Mode (Local-Only)'), findsOneWidget);
+    final Rect createAccountAction = tester.getRect(
+      find.byType(CreateAccountButton),
+    );
+    final Rect themePicker = tester.getRect(
+      find.byType(SegmentedPicker<ThemeMode>),
+    );
+
+    expect(createAccountAction.left, greaterThanOrEqualTo(0));
+    expect(createAccountAction.right, lessThanOrEqualTo(320));
+    expect(themePicker.left, greaterThanOrEqualTo(0));
+    expect(themePicker.right, lessThanOrEqualTo(320));
     expect(tester.takeException(), isNull);
   });
 
