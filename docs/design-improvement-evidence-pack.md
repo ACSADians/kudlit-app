@@ -1,7 +1,28 @@
 # Design Improvement Evidence Pack
 
-Date: 2026-05-11
-Branch: `design-improvement`
+Date: 2026-12-18
+Branch: `main`
+
+## Latest Guest-First E2E Closeout
+
+- PR #50 (guest-first / optional auth) merged at `50e37d3`; PR #51 (Settings
+  model-download polish) merged at `7e95f8a`.
+- On Flutter `3.41.9`, `flutter analyze` passed, all `212` tests passed, and
+  `flutter build web --release` passed in `123.74s`.
+- Fresh browser profile: `/` opened `#/model-setup`; tapping “Not now - stay
+  on internet mode” reached `#/home` without a login redirect. Both states
+  rendered at `390x844` with document scroll width `390`.
+- Fifteen Edge/DevTools viewport captures cover the fresh-start setup/home
+  flow plus Settings, login, home, Translate, Learn, Butty, and Scanner at
+  narrow/mobile/landscape/desktop sizes. The ignored local JSON manifest and
+  screenshots are in `test-results/ui-verify/guest-first-e2e-2026-12-18/`;
+  they are not included in the repository.
+- Guest Butty cloud-mode interaction showed the friendly optional-auth hint:
+  “Cloud AI is optional. Switch to On-device mode or sign in in Settings for
+  cloud AI and sync.” Browser build used a reserved `.invalid` Supabase host
+  and placeholder key; no production backend was exercised.
+- Remaining external QA: physical Android camera/model-download behavior and
+  production Supabase SMS / Google OAuth configuration.
 
 ## Scope
 
@@ -172,7 +193,10 @@ Latest command checks:
 - GitHub PR #36 `flutter analyze`: `pass`
 - GitHub PR #36 `Cloudflare Pages`: `pass`
 
-## Branch Readiness
+## Historical Branch Readiness (2026-05-11 snapshot)
+
+The following branch and PR observations describe the repository at the time
+of this historical snapshot, not its current state.
 
 Checked without merging or switching branches:
 
@@ -219,9 +243,9 @@ widgets pass. The follow-up also holds Admin deep links until auth and role
 resolution finish, and keeps password-recovery success visible until the user
 continues to sign-in.
 
-Final VPS verification on Flutter `3.41.9`: `flutter analyze` reports no
-issues, all `211` Flutter tests pass, and `flutter build web --release`
-completes successfully in `118.22s`. The four changed router/recovery Dart
-files pass `dart format --output=none --set-exit-if-changed`. PR #50 was
-merged into `ACSADians/kudlit-app:main` at `50e37d3`. The remaining Settings
-model-download polish is isolated on `feat/mobile-e2e-design-polish`.
+Final VPS verification on Flutter `3.41.9`: `flutter analyze` reported no
+issues, all `212` Flutter tests passed, and `flutter build web --release`
+completed successfully in `123.74s`. PR #50 was merged into
+`ACSADians/kudlit-app:main` at `50e37d3`. Settings model-download polish
+subsequently landed in PR #51 at `7e95f8a`. The latest browser captures and
+guest cold-start/cloud-fallback evidence are summarized above.
