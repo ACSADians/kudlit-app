@@ -33,7 +33,7 @@ class SettingsScreen extends ConsumerWidget {
                 onSignOutTap: () async {
                   await ref.read(authNotifierProvider.notifier).signOut();
                   if (context.mounted) {
-                    context.go(AppConstants.routeLogin);
+                    context.go(AppConstants.routeHome);
                   }
                 },
               ),

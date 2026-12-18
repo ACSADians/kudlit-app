@@ -28,15 +28,25 @@ class AppConstants {
       'Read Baybayin, practice kudlit marks, and keep your progress ready '
       'for every session.';
   static const String loginHelper =
-      'Sign in to continue to the Kudlit learning and translation tools.';
+      'Sign in to enable cloud AI and sync. You can use Kudlit without an account.';
   static const String loginAction = 'Sign In';
+  static const String optionalSignInAction = 'Sign in (Optional)';
+  static const String guestModeLabel = 'Guest Mode (Local-Only)';
+  static const String guestModeDescription = 'Your work stays on this device.';
+  static const String guestCloudSyncAction = 'Sign in for cloud backup & sync';
+  static const String guestCloudAiHint =
+      'Cloud AI is optional. Switch to On-device mode or sign in in Settings '
+      'for cloud AI and sync.';
+  static const String aiRequestFailureMessage =
+      'Cloud AI is unavailable right now. Check your connection and try again.';
   static const String forgotPasswordAction = 'Forgot password?';
   static const String noAccountPrompt = 'Don\'t have an account?';
   static const String createOneAction = 'Create one';
+  static const String backToAppAction = 'Back to app';
 
   static const String signUpHeading = 'Join Kudlit';
   static const String signUpSubtitle =
-      'Create an account to start translating Baybayin.';
+      'Create an optional account for cloud AI and backup across devices.';
   static const String signUpAction = 'Create Account';
   static const String existingAccountPrompt = 'Already have an account?';
   static const String backToSignInAction = 'Back to Sign In';

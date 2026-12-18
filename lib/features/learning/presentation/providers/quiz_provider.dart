@@ -2,12 +2,14 @@ import 'dart:math';
 
 import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:kudlit_ph/features/home/presentation/providers/app_preferences_provider.dart';
-import 'package:kudlit_ph/features/home/presentation/providers/profile_management_provider.dart';
+import 'package:kudlit_ph/features/learning/data/datasources/asset_lesson_data_source.dart';
+import 'package:kudlit_ph/features/learning/data/models/lesson_model.dart';
+import 'package:kudlit_ph/features/learning/domain/entities/lesson.dart';
 import 'package:kudlit_ph/features/learning/domain/entities/lesson_mode.dart';
 import 'package:kudlit_ph/features/learning/domain/entities/lesson_step.dart';
+import 'package:kudlit_ph/features/learning/presentation/providers/lesson_repository_provider.dart';
 
 part 'quiz_provider.g.dart';
 
@@ -65,28 +67,31 @@ class QuizNotifier extends _$QuizNotifier {
     }
 
     try {
-      final SupabaseClient client = ref.read(supabaseProvider);
-      final List<Map<String, dynamic>> rows = await client
-          .from('lesson_steps')
-          .select()
-          .eq('mode', 'freeInput')
-          .inFilter('lesson_id', completed.toList());
+      final LessonDataSource dataSource = ref.read(
+        assetLessonDataSourceProvider,
+      );
+      final List<LessonModel> lessons = await Future.wait<LessonModel>(
+        completed.map(dataSource.loadLesson),
+      );
+      final List<LessonStep> steps = lessons
+          .expand((Lesson lesson) => lesson.steps)
+          .where(
+            (LessonStep step) =>
+                step.mode == LessonMode.freeInput && step.expected.isNotEmpty,
+          )
+          .toList();
 
-      if (rows.isEmpty) {
+      if (steps.isEmpty) {
         state = const AsyncData<QuizState?>(null);
         return;
       }
 
-      final List<Map<String, dynamic>> shuffled =
-          List<Map<String, dynamic>>.from(rows)..shuffle(Random());
-      final List<LessonStep> steps = shuffled
-          .take(5)
-          .map(_parseStep)
-          .toList(growable: false);
+      steps.shuffle(Random());
+      final List<LessonStep> quizSteps = steps.take(5).toList(growable: false);
 
       state = AsyncData<QuizState?>(
         QuizState(
-          steps: steps,
+          steps: quizSteps,
           currentIndex: 0,
           correctCount: 0,
           status: QuizStatus.answering,
@@ -128,20 +133,6 @@ class QuizNotifier extends _$QuizNotifier {
 
     state = AsyncData<QuizState?>(
       current.copyWith(currentIndex: nextIndex, status: QuizStatus.answering),
-    );
-  }
-
-  static LessonStep _parseStep(Map<String, dynamic> row) {
-    final List<dynamic> rawExpected =
-        (row['expected'] as List<dynamic>?) ?? const <dynamic>[];
-    return LessonStep(
-      id: row['id'] as String,
-      mode: LessonMode.freeInput,
-      label: (row['label'] as String?) ?? '',
-      glyph: row['glyph'] as String,
-      expected: rawExpected
-          .map((dynamic e) => (e as String).trim().toLowerCase())
-          .toList(growable: false),
     );
   }
 }

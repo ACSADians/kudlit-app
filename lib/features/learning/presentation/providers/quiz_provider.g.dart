@@ -33,7 +33,7 @@ final class QuizNotifierProvider
   QuizNotifier create() => QuizNotifier();
 }
 
-String _$quizNotifierHash() => r'177360f3e00be97e6ff4829c0d7a6f014856ba4e';
+String _$quizNotifierHash() => r'afaef6df0aaf68feb1ce5945fa936ea879c54b85';
 
 abstract class _$QuizNotifier extends $AsyncNotifier<QuizState?> {
   FutureOr<QuizState?> build();

@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:genkit/genkit.dart';
 import 'package:genkit/src/ai/generate.dart' show GenerateResponse;
+import 'package:schemantic/schemantic.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:kudlit_ph/features/translator/data/datasources/ai_datasource.dart';
 import 'package:kudlit_ph/features/translator/data/datasources/cloud_gemma_datasource.dart';
 import 'package:kudlit_ph/features/translator/domain/entities/baybayin_challenge.dart';
 import 'package:kudlit_ph/features/translator/domain/entities/chat_message.dart';
-import 'package:schemantic/schemantic.dart';
 
 // ─── Fake Genkit ─────────────────────────────────────────────────────────────
 
@@ -82,6 +84,22 @@ ChatMessage _modelMsg(String text) =>
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 void main() {
+  test('guest cloud requests fail with a typed auth requirement', () async {
+    final SupabaseClient supabase = SupabaseClient(
+      'https://example.supabase.co',
+      'test-anon-key',
+    );
+    addTearDown(supabase.dispose);
+    final CloudGemmaDatasource datasource = CloudGemmaDatasource(
+      supabase: supabase,
+    );
+
+    await expectLater(
+      datasource.generate(<ChatMessage>[_userMsg('What is Baybayin?')]),
+      emitsError(isA<CloudAiAuthRequiredException>()),
+    );
+  });
+
   // ── generate (scoped chat) ─────────────────────────────────────────────────
 
   group('CloudGemmaDatasource.generate', () {

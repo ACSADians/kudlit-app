@@ -12,15 +12,15 @@ not read like an active sprint plan.
 
 **Owner:** Auth/backend implementation
 
-**Status:** Active backlog. UI and planning docs exist, but provider, Supabase,
-and end-to-end verification still need final implementation work.
+**Status:** Client-side flows are implemented through `AuthNotifier`,
+`AuthRepository`, and `SignUpStatus`. Production provider configuration and
+environment-level verification remain open.
 
 Remaining work:
 
 - Confirm Supabase SMS and provider configuration in the target environment.
-- Finish any missing `AuthRepository` phone OTP and Google sign-in methods.
-- Wire the login surfaces through `AuthNotifier` without route-level hacks.
-- Verify redirect behavior after successful OAuth and OTP flows.
+- Verify OTP and Google OAuth callbacks/redirects against the production
+  Supabase and provider configuration.
 
 Reference docs:
 
@@ -31,13 +31,29 @@ Reference docs:
 
 **Owner:** Auth/data cleanup
 
-**Status:** Active backlog.
+**Status:** Reviewed as part of the guest-first pass. Auth operations return
+typed `Either` results; sign-up uses `SignUpStatus`. No boolean auth-result API
+was found.
 
 Remaining work:
 
-- Centralize repeated app strings into shared constants where still applicable.
-- Replace boolean auth result values with explicit status enums where the code
-  still needs clearer state.
+- Continue centralizing repeated auth copy where it improves consistency.
+
+### Guest-First Access
+
+**Owner:** App experience
+
+**Status:** Client implementation is on `feat/guest-first-optional-login`;
+verification and upstream review are tracked with that change.
+
+Product invariants:
+
+- Fresh users enter Home after splash and optional model setup. Local features
+  remain accessible in guest mode; sign-in is opt-in from Settings/Profile.
+- Sign-out returns to Home. Password recovery remains supported and the Admin
+  route stays default-deny.
+- Quiz content loads from bundled lesson assets. Cloud AI checks for a user
+  session and presents a friendly optional-sign-in hint instead of raw errors.
 
 Reference doc:
 

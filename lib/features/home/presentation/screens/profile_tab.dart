@@ -19,7 +19,9 @@ class ProfileTab extends StatelessWidget {
       color: Theme.of(context).colorScheme.surface,
       child: SafeArea(
         child: user == null
-            ? _GuestProfile(onSignIn: () => context.go(AppConstants.routeLogin))
+            ? _GuestProfile(
+                onSignIn: () => context.push(AppConstants.routeLogin),
+              )
             : _UserProfile(user: user!),
       ),
     );
@@ -84,7 +86,7 @@ class _GuestProfile extends StatelessWidget {
                     ),
                     SizedBox(height: compact ? 18 : 26),
                     _PrimaryProfileAction(
-                      label: 'Sign In or Create Account',
+                      label: AppConstants.optionalSignInAction,
                       onTap: onSignIn,
                       cs: cs,
                     ),

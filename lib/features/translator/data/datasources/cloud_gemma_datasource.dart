@@ -346,7 +346,12 @@ class CloudGemmaDatasource implements AiDatasource {
   /// the `Authorization` header, which the Edge Function verifies before
   /// calling Gemini with the server-held API key.
   Future<String> _invokeProxy(Map<String, dynamic> payload) async {
-    final FunctionResponse response = await _supabase!.functions.invoke(
+    final SupabaseClient supabase = _supabase!;
+    if (supabase.auth.currentUser == null) {
+      throw const CloudAiAuthRequiredException();
+    }
+
+    final FunctionResponse response = await supabase.functions.invoke(
       _kProxyFunction,
       body: <String, dynamic>{
         'model': _kModel,
@@ -357,9 +362,7 @@ class CloudGemmaDatasource implements AiDatasource {
 
     final int status = response.status;
     if (status < 200 || status >= 300) {
-      throw Exception(
-        'gemini-proxy returned $status: ${response.data}',
-      );
+      throw Exception('gemini-proxy returned $status: ${response.data}');
     }
 
     return _extractTextFromGeminiResponse(response.data);

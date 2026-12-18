@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -37,7 +36,70 @@ bool isGuestAccessibleRoute(String matchedLocation) {
       matchedLocation == AppConstants.routeCharacterGallery ||
       matchedLocation == AppConstants.routeQuiz ||
       matchedLocation == AppConstants.routeLesson ||
-      matchedLocation.startsWith('${AppConstants.routeLesson}/');
+      matchedLocation.startsWith('${AppConstants.routeLesson}/') ||
+      matchedLocation == AppConstants.routeScanHistory ||
+      matchedLocation == AppConstants.routeTranslationHistory ||
+      matchedLocation == AppConstants.routeLearningProgress ||
+      matchedLocation == AppConstants.routeButtyData;
+}
+
+@visibleForTesting
+String? appRouterRedirect({
+  required String matchedLocation,
+  required bool authLoading,
+  required bool roleLoading,
+  required bool prefsLoading,
+  required bool isAuthenticated,
+  required bool needsModelSetup,
+  required bool passwordRecoveryPending,
+  required bool isAdmin,
+}) {
+  if (passwordRecoveryPending &&
+      matchedLocation != AppConstants.routeResetPassword) {
+    return AppConstants.routeResetPassword;
+  }
+
+  if (matchedLocation == AppConstants.routeSplash) {
+    if (authLoading || prefsLoading) return null;
+    return needsModelSetup
+        ? AppConstants.routeModelSetup
+        : AppConstants.routeHome;
+  }
+
+  if (matchedLocation == AppConstants.routeModelSetup) {
+    if (authLoading || prefsLoading) return AppConstants.routeSplash;
+    return needsModelSetup ? null : AppConstants.routeHome;
+  }
+
+  if (matchedLocation == AppConstants.routeAdminStrokeRecorder) {
+    if (authLoading || roleLoading) return null;
+    return isAuthenticated && isAdmin ? null : AppConstants.routeHome;
+  }
+
+  if (authLoading) return null;
+
+  final bool isOnAuthRoute =
+      matchedLocation == AppConstants.routeLogin ||
+      matchedLocation == AppConstants.routeSignUp ||
+      matchedLocation == AppConstants.routeForgotPassword ||
+      matchedLocation == AppConstants.routeAuthReset ||
+      matchedLocation == AppConstants.routeTerms ||
+      matchedLocation == AppConstants.routePrivacyPolicy ||
+      (matchedLocation == AppConstants.routeResetPassword &&
+          passwordRecoveryPending);
+
+  if (isAuthenticated &&
+      isOnAuthRoute &&
+      !(matchedLocation == AppConstants.routeResetPassword &&
+          passwordRecoveryPending)) {
+    return AppConstants.routeHome;
+  }
+  if (!isAuthenticated &&
+      !isOnAuthRoute &&
+      !isGuestAccessibleRoute(matchedLocation)) {
+    return AppConstants.routeHome;
+  }
+  return null;
 }
 
 @Riverpod(keepAlive: true)
@@ -53,79 +115,25 @@ GoRouter appRouter(Ref ref) {
       final bool isAuthenticated =
           authState.hasValue && authState.value != null;
 
-      // Password recovery: a `passwordRecovery` event from Supabase establishes
-      // a session but the user has not chosen a new password yet. Force the
-      // dedicated reset-password screen until the flow completes. This must
-      // run before any other redirect so a cached session can't bounce the
-      // user to /home and skip the password update.
-      if (listenable.passwordRecoveryPending &&
-          state.matchedLocation != AppConstants.routeResetPassword) {
-        return AppConstants.routeResetPassword;
-      }
+      final AppPreferences? prefs = prefsState.value;
+      final bool needsModelSetup =
+          !(prefs?.hasDownloadedModels ?? false) &&
+          !(prefs?.hasSeenModelPrompt ?? false) &&
+          !listenable.sessionSkipped;
+      final AsyncValue<UserRole> roleState = listenable.roleState;
+      final bool isAdmin =
+          roleState.hasValue && (roleState.value?.isAdmin ?? false);
 
-      // Splash: hold while loading, then route to correct destination.
-      if (state.matchedLocation == AppConstants.routeSplash) {
-        if (authState.isLoading || prefsState.isLoading) return null;
-        final AppPreferences? prefs = prefsState.value;
-        // Show model setup if models are not yet ready and the user has not
-        // already acknowledged the prompt (legacy skip or completed setup).
-        final bool needsModelSetup =
-            !(prefs?.hasDownloadedModels ?? false) &&
-            !(prefs?.hasSeenModelPrompt ?? false) &&
-            !listenable.sessionSkipped;
-        if (needsModelSetup) return AppConstants.routeModelSetup;
-        return isAuthenticated
-            ? AppConstants.routeHome
-            : AppConstants.routeLogin;
-      }
-
-      // Model setup: hold if loading; skip if already handled.
-      if (state.matchedLocation == AppConstants.routeModelSetup) {
-        if (authState.isLoading || prefsState.isLoading) {
-          return AppConstants.routeSplash;
-        }
-        final AppPreferences? prefs = prefsState.value;
-        final bool handled =
-            (prefs?.hasDownloadedModels ?? false) ||
-            (prefs?.hasSeenModelPrompt ?? false) ||
-            listenable.sessionSkipped;
-        if (handled) {
-          return isAuthenticated
-              ? AppConstants.routeHome
-              : AppConstants.routeLogin;
-        }
-        return null; // stay on setup
-      }
-
-      // Still loading auth on other routes — don't redirect.
-      if (authState.isLoading) return null;
-
-      // Admin route gate: only allow users whose `profiles.role == admin`.
-      // Default-deny while the role is still loading or on error so a
-      // non-admin can't briefly slip through during the async resolve.
-      if (state.matchedLocation == AppConstants.routeAdminStrokeRecorder) {
-        if (!isAuthenticated) return AppConstants.routeLogin;
-        final AsyncValue<UserRole> roleState = listenable.roleState;
-        final bool isAdmin =
-            roleState.hasValue && (roleState.value?.isAdmin ?? false);
-        if (!isAdmin) return AppConstants.routeHome;
-      }
-
-      final bool isOnAuthRoute =
-          state.matchedLocation == AppConstants.routeLogin ||
-          state.matchedLocation == AppConstants.routeSignUp ||
-          state.matchedLocation == AppConstants.routeForgotPassword ||
-          state.matchedLocation == AppConstants.routeAuthReset ||
-          state.matchedLocation == AppConstants.routeTerms ||
-          state.matchedLocation == AppConstants.routePrivacyPolicy;
-
-      if (!isAuthenticated &&
-          !isOnAuthRoute &&
-          !isGuestAccessibleRoute(state.matchedLocation)) {
-        return AppConstants.routeLogin;
-      }
-      if (isAuthenticated && isOnAuthRoute) return AppConstants.routeHome;
-      return null;
+      return appRouterRedirect(
+        matchedLocation: state.matchedLocation,
+        authLoading: authState.isLoading,
+        roleLoading: roleState.isLoading,
+        prefsLoading: prefsState.isLoading,
+        isAuthenticated: isAuthenticated,
+        needsModelSetup: needsModelSetup,
+        passwordRecoveryPending: listenable.passwordRecoveryPending,
+        isAdmin: isAdmin,
+      );
     },
     routes: [
       GoRoute(

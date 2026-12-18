@@ -33,14 +33,14 @@ class RouterListenable extends ChangeNotifier {
     // user opens the reset email, `gotrue` establishes a session and fires
     // `AuthChangeEvent.passwordRecovery` — we flip the gate so the router
     // forces navigation to the dedicated reset screen.
-    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen(
-      (AuthState event) {
-        if (event.event == AuthChangeEvent.passwordRecovery) {
-          _passwordRecoveryPending = true;
-          notifyListeners();
-        }
-      },
-    );
+    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((
+      AuthState event,
+    ) {
+      if (event.event == AuthChangeEvent.passwordRecovery) {
+        _passwordRecoveryPending = true;
+        notifyListeners();
+      }
+    });
   }
 
   final Ref _ref;
@@ -60,12 +60,12 @@ class RouterListenable extends ChangeNotifier {
   /// the moment the user completes (or abandons) the password update.
   bool get passwordRecoveryPending => _passwordRecoveryPending;
 
-  /// Called by the reset screen after the password is updated (or the user
-  /// signs out) so the router stops forcing redirects to `/reset-password`.
-  void clearPasswordRecoveryPending() {
+  /// Stops forcing redirects to `/reset-password`. Set [refreshRouter] to
+  /// false only when immediately navigating away from that route.
+  void clearPasswordRecoveryPending({bool refreshRouter = true}) {
     if (!_passwordRecoveryPending) return;
     _passwordRecoveryPending = false;
-    notifyListeners();
+    if (refreshRouter) notifyListeners();
   }
 
   @override

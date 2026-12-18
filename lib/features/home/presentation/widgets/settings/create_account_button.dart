@@ -16,14 +16,14 @@ class CreateAccountButton extends StatelessWidget {
       color: cs.primary,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
-        onTap: () => context.go(AppConstants.routeSignUp),
+        onTap: () => context.push(AppConstants.routeLogin),
         borderRadius: BorderRadius.circular(22),
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Text(
-            'Create account',
+            AppConstants.guestCloudSyncAction,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(

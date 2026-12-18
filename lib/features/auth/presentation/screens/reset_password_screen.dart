@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:kudlit_ph/app/constants.dart';
@@ -74,9 +75,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       await client.auth.updateUser(
         UserAttributes(password: _passwordController.text),
       );
-      // Force a fresh sign-in with the new credentials. Clearing the
-      // recovery flag here lets the router redirect to /login after signOut.
-      ref.read(routerListenableProvider).clearPasswordRecoveryPending();
+      // Force a fresh sign-in with the new credentials while keeping the
+      // recovery route active until the user leaves the success screen.
       await client.auth.signOut();
 
       if (!mounted) return;
@@ -121,6 +121,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           errorMessage: _errorMessage,
           successMessage: _successMessage,
           onSubmit: _submit,
+          onSuccessContinue: () {
+            ref
+                .read(routerListenableProvider)
+                .clearPasswordRecoveryPending(refreshRouter: false);
+            context.go(AppConstants.routeLogin);
+          },
         ),
       ),
     );
@@ -138,6 +144,7 @@ class _ResetPasswordSheetBody extends StatelessWidget {
     required this.errorMessage,
     required this.successMessage,
     required this.onSubmit,
+    required this.onSuccessContinue,
   });
 
   final GlobalKey<FormState> formKey;
@@ -149,6 +156,7 @@ class _ResetPasswordSheetBody extends StatelessWidget {
   final String? errorMessage;
   final String? successMessage;
   final VoidCallback onSubmit;
+  final VoidCallback onSuccessContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -162,24 +170,25 @@ class _ResetPasswordSheetBody extends StatelessWidget {
           subtitle: 'You\'ll use this the next time you sign in.',
         ),
         const SizedBox(height: 20),
-        Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              PasswordField(
-                controller: passwordController,
-                validator: validatePassword,
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 12),
-              ConfirmPasswordField(
-                controller: confirmController,
-                validator: validateConfirm,
-              ),
-            ],
+        if (successMessage == null)
+          Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                PasswordField(
+                  controller: passwordController,
+                  validator: validatePassword,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 12),
+                ConfirmPasswordField(
+                  controller: confirmController,
+                  validator: validateConfirm,
+                ),
+              ],
+            ),
           ),
-        ),
         if (errorMessage != null) ...<Widget>[
           const SizedBox(height: 12),
           Semantics(
@@ -210,9 +219,9 @@ class _ResetPasswordSheetBody extends StatelessWidget {
         ],
         const SizedBox(height: 20),
         AuthSubmitButton(
-          label: 'Update password',
+          label: successMessage == null ? 'Update password' : 'Go to sign in',
           isLoading: isSubmitting,
-          onTap: onSubmit,
+          onTap: successMessage == null ? onSubmit : onSuccessContinue,
         ),
       ],
     );

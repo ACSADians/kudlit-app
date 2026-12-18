@@ -318,7 +318,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Guest'), findsOneWidget);
+    expect(find.text('Guest Mode (Local-Only)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

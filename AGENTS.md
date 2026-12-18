@@ -52,6 +52,16 @@ lib/
 
 Feature structure: `domain/` (pure Dart) → `data/` → `presentation/` (widgets + providers).
 
+## Guest-first product contract
+
+- Core learning, scanning, translation, local history, progress, chat, and
+  settings must work without an account. Sign-in is optional and user-initiated
+  from Settings/Profile; signing out returns to Home.
+- Keep Admin routes default-deny (`isAuthenticated && isAdmin`). Password
+  recovery deep links remain reachable.
+- Cloud-only features must degrade with a friendly optional-sign-in hint. Keep
+  guest history/progress local and never expose raw cloud exceptions.
+
 ## Gotchas
 
 - `.g.dart` files are build_runner-generated; regenerate, never hand-edit.

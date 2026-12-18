@@ -151,7 +151,7 @@ class AppHeader extends ConsumerWidget {
                     if (user == null)
                       LoginButton(
                         compact: denseMode,
-                        onTap: () => context.go(AppConstants.routeLogin),
+                        onTap: () => context.push(AppConstants.routeLogin),
                       )
                     else
                       const ProfileButton(),
