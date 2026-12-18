@@ -78,39 +78,19 @@ class LoginHeroContent extends StatelessWidget {
 class _HeroBackButton extends StatelessWidget {
   const _HeroBackButton();
 
-  static const Set<String> _routerBackToLoginRoutes = <String>{
-    AppConstants.routeSignUp,
-    AppConstants.routeForgotPassword,
-    AppConstants.routeAuthReset,
-  };
-
   void _handleBack(BuildContext context) {
-    final String? matchedLocation = _safeMatchedLocation(context);
-    if (_routerBackToLoginRoutes.contains(matchedLocation)) {
-      context.go(AppConstants.routeLogin);
-      return;
-    }
-
     final NavigatorState navigator = Navigator.of(context);
     if (navigator.canPop()) {
       navigator.pop();
       return;
     }
 
-    _goToLoginIfAvailable(context);
+    _goToHomeIfAvailable(context);
   }
 
-  String? _safeMatchedLocation(BuildContext context) {
+  void _goToHomeIfAvailable(BuildContext context) {
     try {
-      return GoRouterState.of(context).matchedLocation;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  void _goToLoginIfAvailable(BuildContext context) {
-    try {
-      context.go(AppConstants.routeLogin);
+      context.go(AppConstants.routeHome);
     } catch (_) {
       // Some widget tests mount the auth subpages outside GoRouter. In that
       // case there is no route fallback available, so the button safely no-ops.
@@ -120,10 +100,10 @@ class _HeroBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: AppConstants.backToLoginAction,
+      message: AppConstants.backToAppAction,
       child: Semantics(
         button: true,
-        label: AppConstants.backToLoginAction,
+        label: AppConstants.backToAppAction,
         child: Material(
           color: Colors.transparent,
           child: InkWell(

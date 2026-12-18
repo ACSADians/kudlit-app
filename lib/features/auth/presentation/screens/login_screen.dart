@@ -59,7 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _onCreateAccount(BuildContext context) {
-    context.go(AppConstants.routeSignUp);
+    context.push(AppConstants.routeSignUp);
   }
 
   void _onContinueAsGuest(BuildContext context) {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:kudlit_ph/app/constants.dart';
 import 'package:kudlit_ph/core/utils/baybayify.dart';
 import 'package:kudlit_ph/features/home/domain/entities/translation_result.dart';
 import 'package:kudlit_ph/features/home/presentation/providers/app_preferences_provider.dart';
@@ -10,6 +11,7 @@ import 'package:kudlit_ph/features/home/presentation/providers/translate_page_co
 import 'package:kudlit_ph/features/home/presentation/providers/translation_history_provider.dart';
 import 'package:kudlit_ph/features/home/presentation/utils/safe_ai_output.dart';
 import 'package:kudlit_ph/features/learning/domain/entities/gemma_prompts.dart';
+import 'package:kudlit_ph/features/translator/data/datasources/ai_datasource.dart';
 import 'package:kudlit_ph/features/translator/domain/entities/chat_message.dart';
 import 'package:kudlit_ph/features/translator/presentation/providers/ai_inference_provider.dart';
 import 'package:kudlit_ph/features/translator/presentation/providers/ai_inference_state.dart';
@@ -388,7 +390,9 @@ class TranslateTextController extends Notifier<TranslateTextState> {
     } catch (error) {
       state = state.copyWith(
         aiBusy: false,
-        aiResponse: 'Could not complete AI request: $error',
+        aiResponse: error is CloudAiAuthRequiredException
+            ? AppConstants.guestCloudAiHint
+            : AppConstants.aiRequestFailureMessage,
         clearAiSource: true,
       );
       if (rethrowOnError) {

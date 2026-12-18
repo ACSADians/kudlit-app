@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:kudlit_ph/app/constants.dart';
+
 import 'create_account_button.dart';
 
 class GuestTile extends StatelessWidget {
@@ -13,7 +15,7 @@ class GuestTile extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          final bool narrow = constraints.maxWidth < 280;
+          final bool narrow = constraints.maxWidth < 390;
           final Widget identity = Row(
             children: <Widget>[
               Container(
@@ -37,7 +39,7 @@ class GuestTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Guest',
+                      AppConstants.guestModeLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -47,7 +49,7 @@ class GuestTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Not signed in',
+                      AppConstants.guestModeDescription,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 
+import 'package:kudlit_ph/app/constants.dart';
 import 'package:kudlit_ph/features/home/domain/entities/profile_summary.dart';
 import 'package:kudlit_ph/features/home/presentation/providers/app_preferences_provider.dart';
 import 'package:kudlit_ph/features/home/presentation/providers/profile_management_provider.dart';
 import 'package:kudlit_ph/features/home/presentation/utils/safe_ai_output.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/butty_chat/chat_msg.dart';
 import 'package:kudlit_ph/features/learning/domain/entities/gemma_prompts.dart';
+import 'package:kudlit_ph/features/translator/data/datasources/ai_datasource.dart';
 import 'package:kudlit_ph/features/translator/domain/entities/chat_memory_fact.dart';
 import 'package:kudlit_ph/features/translator/domain/entities/chat_message.dart';
 import 'package:kudlit_ph/features/translator/presentation/providers/ai_inference_provider.dart';
@@ -174,14 +176,16 @@ class ButtyChatController extends Notifier<ButtyChatState> {
             .read(memoryExtractionServiceProvider)
             .extractIfDue(_userMessageCount),
       );
-    } catch (_) {
+    } catch (error) {
       debugPrint('[Butty] response failed');
       state = state.copyWith(
         messages: <ChatMsg>[
           ...state.messages,
           (
             isButty: true,
-            text: 'Oops, I had trouble thinking about that. Try again?',
+            text: error is CloudAiAuthRequiredException
+                ? AppConstants.guestCloudAiHint
+                : 'Oops, I had trouble thinking about that. Try again?',
           ),
         ],
       );

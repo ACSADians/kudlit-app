@@ -131,7 +131,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             const SizedBox(height: 10),
             const AuthSheetHeadline(
               title: 'Create account',
-              subtitle: 'Start your Baybayin journey.',
+              subtitle: AppConstants.signUpSubtitle,
             ),
             const SizedBox(height: 20),
             SignUpForm(
