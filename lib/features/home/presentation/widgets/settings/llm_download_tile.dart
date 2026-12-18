@@ -229,18 +229,24 @@ class _ProgressRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(
-              'Downloading… $progress%',
-              style: TextStyle(color: cs.primary, fontSize: 13),
-            ),
-            GestureDetector(
-              onTap: onCancel,
+            Expanded(
               child: Text(
-                'Cancel',
-                style: TextStyle(color: cs.error, fontSize: 12),
+                'Downloading… $progress%',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: cs.primary, fontSize: 13),
               ),
+            ),
+            TextButton(
+              onPressed: onCancel,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(64, 44),
+                tapTargetSize: MaterialTapTargetSize.padded,
+                foregroundColor: cs.error,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: const Text('Cancel'),
             ),
           ],
         ),
@@ -397,16 +403,5 @@ String _friendlyLlmModelError(String rawMessage) {
     return 'Offline downloads are not available right now. You can stay on internet mode for now.';
   }
 
-  final bool looksTechnical =
-      lower.contains('exception') ||
-      lower.contains('stacktrace') ||
-      lower.contains('statuscode') ||
-      lower.contains('errno') ||
-      lower.contains('uri=') ||
-      lower.contains('https://');
-  if (looksTechnical) {
-    return 'Offline setup is paused. You can stay on internet mode and try again later.';
-  }
-
-  return message;
+  return 'Offline setup is paused. You can stay on internet mode and try again later.';
 }

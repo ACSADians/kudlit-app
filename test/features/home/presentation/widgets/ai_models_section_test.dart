@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:kudlit_ph/features/home/presentation/providers/app_preferences_provider.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/settings/ai_models_section.dart';
+import 'package:kudlit_ph/features/home/presentation/widgets/settings/llm_download_tile.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/settings/profile_management_action_button.dart';
 import 'package:kudlit_ph/features/home/presentation/widgets/settings/vision_download_tile.dart';
 import 'package:kudlit_ph/features/scanner/data/datasources/yolo_model_cache.dart';
@@ -208,11 +209,63 @@ void main() {
     expect(find.byType(ProfileManagementActionButton), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('LLM cancel action stays touch-safe with sanitized errors', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 593));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: _modelOverrides(
+          _FakeYoloModelCache(),
+          inferenceNotifier: _DownloadingInferenceNotifier.new,
+        ),
+        child: const MaterialApp(home: Scaffold(body: LlmDownloadTile())),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final Rect cancelTarget = tester.getRect(
+      find.widgetWithText(TextButton, 'Cancel'),
+    );
+
+    expect(cancelTarget.height, greaterThanOrEqualTo(44));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('LLM error row does not expose exception details', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: _modelOverrides(
+          _FakeYoloModelCache(),
+          inferenceNotifier: _ErrorInferenceNotifier.new,
+        ),
+        child: const MaterialApp(home: Scaffold(body: LlmDownloadTile())),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.textContaining('private-detail'), findsNothing);
+    expect(
+      find.text(
+        'Error: Offline setup is paused. You can stay on internet mode and try again later.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
 List<Override> _modelOverrides(
   _FakeYoloModelCache cache, {
   List<AiModelInfo>? visionModels,
+  AiInferenceNotifier Function()? inferenceNotifier,
 }) {
   return <Override>[
     yoloModelCacheProvider.overrideWithValue(cache),
@@ -230,7 +283,9 @@ List<Override> _modelOverrides(
             ),
           ];
     }),
-    aiInferenceNotifierProvider.overrideWith(_ReadyInferenceNotifier.new),
+    aiInferenceNotifierProvider.overrideWith(
+      inferenceNotifier ?? _ReadyInferenceNotifier.new,
+    ),
   ];
 }
 
@@ -246,6 +301,25 @@ class _ReadyInferenceNotifier extends AiInferenceNotifier {
       ),
     );
   }
+}
+
+class _DownloadingInferenceNotifier extends AiInferenceNotifier {
+  @override
+  Future<AiInferenceState> build() async => const AiDownloading(
+    model: GemmaModelInfo(
+      id: 'gemma-1',
+      name: 'Gemma 4 E2B',
+      modelLink: 'https://example.com/gemma.bin',
+    ),
+    progress: 50,
+    statusMessage: 'Downloading...',
+  );
+}
+
+class _ErrorInferenceNotifier extends AiInferenceNotifier {
+  @override
+  Future<AiInferenceState> build() async =>
+      const AiInferenceError('private-detail');
 }
 
 class _FakeYoloModelCache implements YoloModelCacheStore {

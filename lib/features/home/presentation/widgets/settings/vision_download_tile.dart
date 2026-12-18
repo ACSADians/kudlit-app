@@ -61,11 +61,7 @@ class _VisionDownloadTileState extends ConsumerState<VisionDownloadTile> {
       }
     } catch (e) {
       if (mounted) {
-        setState(
-          () => _error = kIsWeb
-              ? friendlyVisionModelError(e.toString())
-              : e.toString(),
-        );
+        setState(() => _error = friendlyVisionModelError(e.toString()));
       }
     } finally {
       if (mounted) setState(() => _downloading = false);
@@ -97,7 +93,8 @@ class _VisionDownloadTileState extends ConsumerState<VisionDownloadTile> {
           const SizedBox(height: 10),
           modelsAsync.when(
             loading: () => const _CheckingRow(),
-            error: (Object e, _) => _ErrRow(message: e.toString()),
+            error: (Object e, _) =>
+                _ErrRow(message: friendlyVisionModelError(e.toString())),
             data: (List<AiModelInfo> models) => _body(models, activeModelAsync),
           ),
         ],
@@ -115,7 +112,8 @@ class _VisionDownloadTileState extends ConsumerState<VisionDownloadTile> {
 
     return activeModelAsync.when(
       loading: () => const _CheckingRow(),
-      error: (Object e, _) => _ErrRow(message: e.toString()),
+      error: (Object e, _) =>
+          _ErrRow(message: friendlyVisionModelError(e.toString())),
       data: (AiModelInfo? activeModel) {
         final AiModelInfo model = activeModel ?? models.first;
 
@@ -148,7 +146,8 @@ class _VisionStatusRow extends ConsumerWidget {
     );
     return statusAsync.when(
       loading: () => const _CheckingRow(),
-      error: (Object e, _) => _ErrRow(message: e.toString()),
+      error: (Object e, _) =>
+          _ErrRow(message: friendlyVisionModelError(e.toString())),
       data: (VisionModelSetupStatus status) {
         if (status.ready) {
           return _VisionActionRow(
@@ -400,7 +399,7 @@ class _ErrRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Setup failed: $message',
+      label: 'Setup failed. $message',
       child: Text(
         'Setup failed. Check your connection and try again.',
         style: TextStyle(
