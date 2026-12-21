@@ -1,6 +1,6 @@
 # Kudlit System Audit Next Steps
 
-Last reviewed: 2026-05-10
+Last reviewed: 2026-12-19
 
 This file is now a backlog ownership index. It separates immediate technical
 follow-up from longer-running product/backend decisions so this document does
@@ -14,13 +14,19 @@ not read like an active sprint plan.
 
 **Status:** Client-side flows are implemented through `AuthNotifier`,
 `AuthRepository`, and `SignUpStatus`. Production provider configuration and
-environment-level verification remain open.
+environment-level verification remain open. The Android/iOS callback scheme
+is `kudlit://auth/reset`; web OAuth uses the current origin at `/auth/reset`.
+The app's Android manifest, iOS URL scheme, and router callback route are
+registered, but production provider settings and end-to-end callbacks have not
+been verified.
 
 Remaining work:
 
 - Confirm Supabase SMS and provider configuration in the target environment.
-- Verify OTP and Google OAuth callbacks/redirects against the production
-  Supabase and provider configuration.
+- Allow the mobile callback `kudlit://auth/reset` and each deployed web
+  callback URL in Supabase Auth URL Configuration.
+- Verify OTP delivery and Google OAuth callbacks against production settings
+  on a physical Android device and supported browsers.
 
 Reference docs:
 
@@ -43,8 +49,13 @@ Remaining work:
 
 **Owner:** App experience
 
-**Status:** Client implementation is on `feat/guest-first-optional-login`;
-verification and upstream review are tracked with that change.
+**Status:** Guest-first implementation and mobile model-setup polish are merged
+to upstream `main` in PRs #50 and #51. Real-device QA remains separate from
+emulator or widget coverage. An Android emulator smoke run on 2026-12-19
+reached the scanner without a sign-in wall, and the `kudlit://auth/reset`
+intent resolved to the app activity. The scanner model did not load because
+the emulator could not reach its download service; physical-device QA remains
+open.
 
 Product invariants:
 

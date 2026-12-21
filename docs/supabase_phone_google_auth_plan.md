@@ -29,6 +29,26 @@ This legacy plan should now be treated as archival context. Before production us
 - Redirect/deep-link handling is validated for OAuth callbacks.
 - Error + rate-limit messaging remains aligned with the active copy.
 
+## Production verification checklist
+
+The client callback routes are registered, but this does not prove that the
+production Supabase project or identity providers are configured:
+
+- In Supabase Auth Providers, enable Google and Phone and configure their
+  provider-side credentials and SMS delivery.
+- In Auth URL Configuration, allow `kudlit://auth/reset` and the deployed web
+  callback URL(s) ending in `/auth/reset`.
+- Verify that the Google provider redirects back into the app and that the
+  auth-state stream takes the user to Home on Android and supported browsers.
+- Send and verify an OTP using an authorized test number; confirm resend,
+  expiry, and rate-limit behavior.
+- Do not use production phone numbers or credentials in automated tests.
+
+The app's Android manifest and iOS URL registration use the `kudlit` scheme;
+the Android callback host is `auth`. See
+[supabase_phone_otp_integration.md](supabase_phone_otp_integration.md) for the
+Phone provider and SMS setup details.
+
 ## Approach
 Keep auth state centralized in `AuthNotifier` so GoRouter redirects continue to work without route hacks.
 
